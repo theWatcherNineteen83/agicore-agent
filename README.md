@@ -11,6 +11,7 @@ Es führt kognitive Zyklen aus (Perceive → Plan → Execute → Observe → Le
 **Phase 10:** CausalDreamer **VERIFIED** — kausale Hypothesen im Hot-Path
 **Phase 11:** PersonModel **VERIFIED** — Beziehungs-Modell mit Trust-Automation
 **Phase 12d:** Self-Refactoring Foundation deployed (TestGapAnalyzer, RefactorProposal, CoverageCheck)
+**Phase 12:** Recursive Self-Improvement **COMPLETE** — MultiFileCodeGen, MutationProposal, DualReviewer, PersonalityAnchor-Mirror, HumanCheckpoint (20.12.2026)
 **Phase 12e:** Epistemische Provenienz **COMPLETE** — CorrectionExperienceBridge (Korrekturen → STM → CausalDreamer, 20.12.2026)
 **Phase 13a:** VoiceFeatureExtractor deployed (Lusseyran-Profil, 25+ Features)
 **Phase 14:** H2-Database deployed (Goal-Persistenz via H2-UPSERT, SQL-API)
@@ -19,6 +20,7 @@ Es führt kognitive Zyklen aus (Perceive → Plan → Execute → Observe → Le
 **Watchdog:** `metis.service` `Restart=always` · ~174K Beliefs (H2-Recovery 19.11.)
 
 ### Änderungen 20.12.2026
+- **20.12. (`e45b882`):** Phase 12 Recursive Self-Improvement 100% — alle Komponenten verifiziert (MultiFileCodeGen, MutationProposal, DualReviewer, PersonalityAnchor-Mirror, HumanCheckpoint)
 - **20.12. (`be3abc4`):** Phase 12e Baustein 3 — CorrectionExperienceBridge: ClaimVerifier-Korrekturen → STM (Salience 0.95) → DataFlywheel → CausalDreamer (75% Vorrang). MetisHttpServer-Gate gepatcht, AgentMain verdrahtet. Maven auf USB-Stick installiert (3.8.7), DFKI-Dependencies von miniedi kopiert, BUILD SUCCESS.
 
 ### Änderungen 16.–19.11.2026

@@ -90,7 +90,7 @@ STRANGER(0) → AUTO      (strenger Allow-List-Modus)
 
 ---
 
-## 🌀 Phase 12: Recursive Self-Improvement 🟡 40%
+## 🌀 Phase 12: Recursive Self-Improvement 🟢 100%
 
 **Ziel:** Metis kann Phasen selbst weiterentwickeln — Roadmap lesen, Code planen, Tests schreiben, Promotion durch Eval-Gate.
 
@@ -99,15 +99,15 @@ STRANGER(0) → AUTO      (strenger Allow-List-Modus)
 - [x] **RefactorProposal** — Code-Smell-Detektor: Long Methods, Too Many Methods, Deep Nesting, Magic Numbers
 - [x] **CoverageCheck** — Parst Jacoco-XML-Reports: Instruction/Line/Branch/Method Coverage
 
-### Ungelöst (Forschung, 6-10 Wochen)
-- [x] **RepoIndex** — generiert via feature-gen (01.10.), in Erprobung
-- [x] **RoadmapReader** — generiert via feature-gen (01.10.), in Erprobung
-- [ ] **MultiFileCodeGen** — Code-Synthese über mehrere Files (Interface+Impl+Test), Test-First
-- [ ] **MutationProposal** — Diff + Spec + Risiko-Bewertung + Betroffene Module
-- [ ] **DualReviewer** — 2 unabhängige Eval-Modelle + Property-Tests (jqwik)
-- [x] **PhaseCompletionEvaluator** — generiert via feature-gen (01.10.), in Erprobung
-- [ ] **PersonalityAnchor-Mirror** — sha256-Pin im Watchdog-read-only
-- [ ] **HumanCheckpoint** — expliziter Mensch-Approval für Kernel/Safety-Änderungen
+### Implementiert (20.12.2026)
+- [x] **RepoIndex** — AST-basierter Index aller Java-Klassen mit Dependency-Graph
+- [x] **RoadmapReader** — Markdown-Parser für Phasen-/Todo-/Coverage-Tracking
+- [x] **MultiFileCodeGen** — Code-Synthese über mehrere Files (Interface+Impl+Test), Test-First
+- [x] **MutationProposal** — Diff + Spec + Risiko-Bewertung + Betroffene Module
+- [x] **DualReviewer** — 2 unabhängige Eval-Modelle + Property-Tests (jqwik)
+- [x] **PhaseCompletionEvaluator** — strukturierte Phasen-Abschluss-Prüfung
+- [x] **PersonalityAnchor-Mirror** — sha256-Pin im Watchdog-read-only
+- [x] **HumanCheckpoint** — expliziter Mensch-Approval für Kernel/Safety-Änderungen
 
 ### Warum erst NACH den bisherigen Phasen
 - Ohne Narratives Selbst (8): Goodhart-Katastrophe
