@@ -147,6 +147,14 @@
     </dependencies>
 
     <repositories>
+        <!-- Vendored: voice-bits1-hsmm ist nicht in Maven Central (404) —
+             file-basiertes Repo im Git-Tree, damit der Build sich selbst versorgt. -->
+        <repository>
+            <id>metis-local-m2</id>
+            <url>file://${project.basedir}/../local-m2</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
         <!-- Primary: DFKI-MLT GitHub mirror (jfrog repo unreliable, 409 errors) -->
         <repository>
             <id>dfki-mlt-github</id>
@@ -198,8 +206,8 @@
     <profiles>
         <!--
           GPU-only Profil. TornadoVmAction lebt in src/tornado/java und wird
-          NUR mit diesem Profil kompiliert. Grund: org.tornadovm:tornado-api
-          ist nicht in Maven Central und muss manuell installiert sein (GPU-Host).
+          NUR mit diesem Profil kompiliert.Coords: io.github.beehive-lab:tornado-api
+          ist in Maven Central (4.0.1-jdk21); Annotationen liegen im API-Jar.
           Ohne Profil baut + testet agicore-modules überall sauber (z.B. miniedi,
           CI), TornadoVmAction wird in AgentMain dann reflektiv übersprungen.
           Mit -Ptornadovm-gpu (oder -Dtornadovm.enabled=true) kommt die GPU-Action rein.
@@ -214,13 +222,8 @@
             </activation>
             <dependencies>
                 <dependency>
-                    <groupId>org.tornadovm</groupId>
+                    <groupId>io.github.beehive-lab</groupId>
                     <artifactId>tornado-api</artifactId>
-                    <version>4.0.1-jdk21</version>
-                </dependency>
-                <dependency>
-                    <groupId>org.tornadovm</groupId>
-                    <artifactId>tornado-annotation</artifactId>
                     <version>4.0.1-jdk21</version>
                 </dependency>
             </dependencies>

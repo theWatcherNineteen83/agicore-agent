@@ -210,8 +210,8 @@ Baustein 3 ~1 Woche (CausalDreamer-Feed).
 ### Infrastrukturell offen:
 - ~~`CausalModel` existiert, aber Hot-Path nur via Prompt-Injection~~ — **gelöst 20.12.2026:** Phase 10.3 SurpriseToHypothesis (Auto-Hypothesis bei predictionError > 0.7)
 - ~~Audit-Anchors nicht extern~~ — **gelöst:** Stundentakt-Push in separates Repo (Branch `audit-anchors`), verifiziert 18.09.
-- JAR-Deployment ohne Signatur (sigstore/cosign offen)
-- JARs ohne Maven-Coords (TornadoVM, voice-bits1-hsmm): erfordern Maven-Profil, auf CI nicht verfügbar
+- ✅ JAR-Signatur (cosign, 20.12.): Key-Paar generiert (privat: kali workspace/tools/credentials/cosign/, 0600). Bundles liegen unter /home/prometheus/metis/signatures/ + signing/ im Repo. Verify: cosign verify-blob --key signing/cosign.pub --bundle <bundle> <jar>
+- ✅ Maven-Coords (20.12.): voice-bits1-hsmm nicht in Central → file-Repo local-m2/ im Git-Tree (pom-Repo metis-local-m2, Build verifiziert). TornadoVM: echte Central-Coords sind io.github.beehive-lab:tornado-api:4.0.1-jdk21 (nicht org.tornadovm) — Profil tornadovm-gpu gebaut, Annotationen stecken im API-Jar
 
 ---
 
