@@ -207,7 +207,7 @@ Baustein 3 ~1 Woche (CausalDreamer-Feed).
 3. **CONVERSATION.exact_match=0.0** — exact_match ist strenges Maß; SOFT, nicht kritisch
 
 ### Infrastrukturell offen:
-- `CausalModel` existiert, aber Hot-Path nur via Prompt-Injection (keine automatische Hypothesen-Generierung aus Surprise)
+- ~~`CausalModel` existiert, aber Hot-Path nur via Prompt-Injection~~ — **gelöst 20.12.2026:** Phase 10.3 SurpriseToHypothesis (Auto-Hypothesis bei predictionError > 0.7)
 - ~~Audit-Anchors nicht extern~~ — **gelöst:** Stundentakt-Push in separates Repo (Branch `audit-anchors`), verifiziert 18.09.
 - JAR-Deployment ohne Signatur (sigstore/cosign offen)
 - JARs ohne Maven-Coords (TornadoVM, voice-bits1-hsmm): erfordern Maven-Profil, auf CI nicht verfügbar
