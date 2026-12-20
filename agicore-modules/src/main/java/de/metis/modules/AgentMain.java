@@ -2250,6 +2250,13 @@ public final class AgentMain {
             httpServer.setSystemPromptBuilder(systemPromptBuilder);
             httpServer.setGoalHierarchy(goalHierarchy);
             httpServer.setHypothesisStore(hypothesisStore);
+            // Phase 12e Baustein 3: Korrektur-Brücke (ClaimVerifier → STM → CausalDreamer)
+            var correctionBridge = new de.metis.kernel.epistemic.CorrectionExperienceBridge(
+                    agent.memory(),
+                    agent.planner() instanceof de.metis.modules.planner.OllamaPlanner opp
+                            ? opp.flywheel() : null);
+            httpServer.setCorrectionBridge(correctionBridge);
+            LOG.info("Phase 12e wired — CorrectionExperienceBridge (Korrekturen → STM → CausalDreamer)");
             httpServer.setPersonStore(personStore, empathySignal);
             httpServer.setEthicsCore(ethicsCore);  // Sprint #3-Followup (08.06.)
             if (finalH2 != null) httpServer.setH2Datastore(finalH2);  // Phase 14: H2 endpoint

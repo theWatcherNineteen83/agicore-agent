@@ -15,6 +15,8 @@ import java.util.logging.Logger;
 
 import de.metis.kernel.persistence.KnowledgeStore;
 import de.metis.kernel.safety.ClaimVerifier;
+import de.metis.kernel.epistemic.CorrectionExperienceBridge;
+import de.metis.kernel.world.Provenance;
 import de.metis.kernel.safety.OutputValidator;
 import de.metis.kernel.goal.KanbanBoard;
 import de.metis.kernel.goal.Goal;
@@ -63,6 +65,7 @@ public class MetisHttpServer {
     private final AtomicBoolean evolutionPaused = new AtomicBoolean(false);
     private final OutputValidator outputValidator = new OutputValidator();
     private final ClaimVerifier claimVerifier = new ClaimVerifier();
+    private CorrectionExperienceBridge correctionBridge;  // Phase 12e Baustein 3
     private KnowledgeStore knowledgeStore; // set via setter for conversation persistence
     private de.metis.modules.evolution.ModelRegistry modelRegistry; // Phase 7: model prune
     private AgentCoordinator coordinator;
@@ -151,6 +154,9 @@ public class MetisHttpServer {
     public void setSystemPromptBuilder(SystemPromptBuilder spb) { this.systemPromptBuilder = spb; }
     public void setGoalHierarchy(GoalHierarchy gh) { this.goalHierarchy = gh; }
     public void setHypothesisStore(HypothesisStore hs) { this.hypothesisStore = hs; }
+
+    /** Phase 12e Baustein 3: Brücke Korrektur → STM/Flywheel/CausalDreamer. */
+    public void setCorrectionBridge(CorrectionExperienceBridge bridge) { this.correctionBridge = bridge; }
     public void setEvalRunner(EvalRunner er) { this.evalRunner = er; }
     public void setEthicsCore(de.metis.kernel.safety.EthicsCore ec) { this.ethicsCore = ec; }
     public void setDbLearnService(DatabaseLearningService dls) { this.dbLearnService = dls; }
@@ -404,9 +410,26 @@ public class MetisHttpServer {
                 }
                 if (corrected != null && !corrected.isBlank()) {
                     LOG.info("ClaimVerifier: re-generated corrected response.");
+                    // Phase 12e Baustein 3: Selbstkorrektur = Korrekterlebnis → STM + Flywheel
+                    if (correctionBridge != null) {
+                        correctionBridge.onCorrection(
+                                String.join(" | ", claim.flaggedClaims()),
+                                corrected,
+                                de.metis.kernel.world.Provenance.INFERRED,
+                                "claim-verifier-self-correction",
+                                java.util.Map.of());
+                    }
                     response = corrected;
                 } else {
                     response = response + "\n\n[Unbelegte Behauptung erkannt — bitte mit Quelle/Beleg prüfen.]";
+                    if (correctionBridge != null) {
+                        correctionBridge.onCorrection(
+                                String.join(" | ", claim.flaggedClaims()),
+                                "",
+                                de.metis.kernel.world.Provenance.INFERRED,
+                                "claim-verifier-flagged",
+                                java.util.Map.of());
+                    }
                 }
             }
         } catch (Exception e) {

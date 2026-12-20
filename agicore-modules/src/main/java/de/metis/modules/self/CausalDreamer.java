@@ -230,16 +230,33 @@ public final class CausalDreamer {
             if (!toRemove.isEmpty()) didWork = true;
 
             // ── Schritt 3: Neue Hypothesen aus Experiences (nur wenn Platz) ──
+            // Phase 12e Baustein 3: Korrektur-Experiences werden bevorzugt
+            // gefüttert (Whittaker-Regel: "IF unbelegte Behauptung THEN
+            // Korrektur" soll Metis selbst als Hypothese formen).
             int openCount = hypothesisStore.open().size();
             if (openCount < Math.max(maxOpenHypotheses, 200)) {
                 List<Experience> recent = memory.stm().recent(lookback);
                 if (recent != null && !recent.isEmpty()) {
                     dreamsRun++;
-                    Experience ex = recent.get(ThreadLocalRandom.current().nextInt(recent.size()));
-                    String cause = ex.actionName();
-                    String condition = ex.goalDescription();
-                    String effect = ex.success() ? "success" : "failure";
-                    String rationale = "Experience #" + dreamsRun + ": " + cause;
+                    Experience ex = pickFodder(recent);
+                    String cause;
+                    String condition;
+                    String effect;
+                    String rationale;
+                    if (isCorrectionExp(ex)) {
+                        // Korrektur-Erlebnis: causa ist die korrigierte (unbelegte)
+                        // Aussage, effect ist die Korrektur.
+                        cause = correctionCause(ex);
+                        condition = "provenance-mismatch (claim unbelegt, Korrektur lag vor)";
+                        effect = "Korrektur: " + truncate(ex.body(), 120);
+                        rationale = "Epistemic-Correction #" + dreamsRun
+                                + " (Whittaker: unbelegte Behauptung -> Korrektur)";
+                    } else {
+                        cause = ex.actionName();
+                        condition = ex.goalDescription();
+                        effect = ex.success() ? "success" : "failure";
+                        rationale = "Experience #" + dreamsRun + ": " + cause;
+                    }
                     CausalHypothesis h = hypothesisGenerator.propose(cause, condition, effect, rationale);
                     if (h != null) {
                         hypothesesCreated++;
@@ -268,4 +285,44 @@ public final class CausalDreamer {
     public long interventionsRun() { return interventionsRun; }
     public long hypothesesCompleted() { return hypothesesCompleted; }
     public int testingCount() { return testingSince.size(); }
+
+    // ── Phase 12e Baustein 3: Korrektur-Fütterung ─────────────────────
+
+    /** Marker-Präfix für Korrektur-Experiences (sync mit CorrectionExperienceBridge). */
+    private static final String CORRECTION_MARKER = "correction:";
+
+    /**
+     * Futter-Auswahl: Korrektur-Experiences haben Vorrang (75% Wahrscheinlichkeit
+     * wenn vorhanden), sonst Zufall. Korrekturen sind das wertvollste Futter für
+     * epistemisches Lernen.
+     */
+    private Experience pickFodder(List<Experience> recent) {
+        List<Experience> corrections = new java.util.ArrayList<>();
+        for (Experience e : recent) {
+            if (e.actionName() != null && e.actionName().startsWith(CORRECTION_MARKER)) {
+                corrections.add(e);
+            }
+        }
+        if (!corrections.isEmpty() && ThreadLocalRandom.current().nextDouble() < 0.75) {
+            return corrections.get(ThreadLocalRandom.current().nextInt(corrections.size()));
+        }
+        return recent.get(ThreadLocalRandom.current().nextInt(recent.size()));
+    }
+
+    private static boolean isCorrectionExp(Experience ex) {
+        return ex.actionName() != null && ex.actionName().startsWith(CORRECTION_MARKER);
+    }
+
+    /** causa-String aus correction:actionName extrahieren (Marker +truncate(120)). */
+    private static String correctionCause(Experience ex) {
+        String a = ex.actionName();
+        return a.substring(CORRECTION_MARKER.length());
+    }
+
+    private static String truncate(String s, int max) {
+        if (s == null) return "";
+        String oneLine = s.replaceAll("\\s+", " ").trim();
+        return oneLine.length() <= max ? oneLine : oneLine.substring(0, max - 1) + "…";
+    }
 }
+
