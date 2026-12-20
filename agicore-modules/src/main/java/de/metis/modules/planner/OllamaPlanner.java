@@ -222,12 +222,9 @@ public class OllamaPlanner implements Planner {
         this.ollamaUrl = ollamaUrl;
         this.modelProvider = () -> model;
         this.timeout = timeout;
-        // Default fallback chain: mistral-small3.1:latest → phi4-mini:latest → qwen3.8:27b
-        this.fallbackModels.addAll(List.of(
-            "nemotron-3.5-bolt:e4b",
-            "gemma4:26b",
-            "granite4.1:30b"
-        ));
+        // Fallback chain: konfigurierbar via -Dmetis.planner.fallback.models (Komma-getrennt),
+        // Default: nemotron-3.5-bolt:e4b (existiert auf Stick UND miniedi).
+        this.fallbackModels.addAll(defaultFallbackModels());
         initABTesting();
         initFlywheel();
     }
@@ -240,12 +237,9 @@ public class OllamaPlanner implements Planner {
         this.ollamaUrl = ollamaUrl;
         this.modelProvider = registry::planningModel;
         this.timeout = timeout;
-        // Default fallback chain: mistral-small3.1:latest → phi4-mini:latest → qwen3.8:27b
-        this.fallbackModels.addAll(List.of(
-            "nemotron-3.5-bolt:e4b",
-            "gemma4:26b",
-            "granite4.1:30b"
-        ));
+        // Fallback chain: konfigurierbar via -Dmetis.planner.fallback.models (Komma-getrennt),
+        // Default: nemotron-3.5-bolt:e4b (existiert auf Stick UND miniedi).
+        this.fallbackModels.addAll(defaultFallbackModels());
         initABTesting();
     }
 
@@ -274,6 +268,27 @@ public class OllamaPlanner implements Planner {
     public OllamaPlanner withAvailableActions(Set<String> actions) {
         this.availableActions = Set.copyOf(actions);
         return this;
+    }
+
+    /**
+     * Default-Fallback-Kette (Fix 2026-12-20): konfigurierbar via System-Property
+     * {@code metis.planner.fallback.models} (Komma-getrennte Modellnamen).
+     * Default: {@code nemotron-3.5-bolt:e4b} — existiert auf Stick und miniedi.
+     * Phantom-Modelle (gemma4:26b, granite4.1:30b) sind NICHT mehr Default:
+     * sie erzeugten auf Hosts ohne diese Modelle 404-Fallback-Spam und
+     * "All models in fallback chain exhausted" in Sekundenschnelle.
+     */
+    private static List<String> defaultFallbackModels() {
+        String prop = System.getProperty("metis.planner.fallback.models");
+        if (prop != null && !prop.isBlank()) {
+            List<String> out = new ArrayList<>();
+            for (String s : prop.split(",")) {
+                String t = s.trim();
+                if (!t.isEmpty() && !out.contains(t)) out.add(t);
+            }
+            if (!out.isEmpty()) return out;
+        }
+        return List.of("nemotron-3.5-bolt:e4b");
     }
 
     /**
@@ -425,6 +440,7 @@ public class OllamaPlanner implements Planner {
                 - webscrape: extract human-readable text from web pages
                 - filesystem-list: list directory contents, discover file structure
                 - filesystem-read: read complete file contents by path
+                - goal-write: create/modify a REAL artifact file for an AUFGABE goal (LLM-generated content, written under the allowed write roots). USE THIS whenever the goal asks to create or change files — read-only actions cannot deliver such goals.
                 - api-explore: discover and probe HTTP endpoints on a target host
                 - linux-explore-system: deep system probe (processes, memory, disk, network)
                 - memory-query: search the agent's own long-term knowledge base
@@ -452,6 +468,7 @@ public class OllamaPlanner implements Planner {
                 - mcp-bridge [MEDIUM risk]: connect to external MCP tool servers (Playwright, filesystem, database, Slack, etc.) — discovers tools automatically, then invokes them. Use when you need capabilities not built into Metis itself.
                 - filesystem-list [LOW risk]: list directory contents — BEST for file discovery
                 - filesystem-read [LOW risk]: read file contents — BEST for accessing known paths
+                - goal-write [MEDIUM risk]: create/modify a real artifact file for an AUFGABE goal (LLM-generated content under allowed roots) — REQUIRED for goals that ask to create or change files
                 - http [LOW risk]: HTTP requests — BEST for API health checks, endpoint testing
                 - webscrape [LOW risk]: extract text from web — BEST for article/content retrieval
                 - api-explore [MEDIUM risk]: probe HTTP endpoints — BEST for API discovery
@@ -818,6 +835,7 @@ public class OllamaPlanner implements Planner {
         sb.append("- webscrape: extract human-readable text from web pages\n");
         sb.append("- filesystem-list: list directory contents, discover file structure\n");
         sb.append("- filesystem-read: read complete file contents by path\n");
+        sb.append("- goal-write: create/modify a real artifact file for an AUFGABE goal (LLM-generated content under allowed write roots) — REQUIRED when the goal asks to create or change files\n");
         sb.append("- api-explore: discover and probe HTTP endpoints on a target host\n");
         sb.append("- linux-explore-system: deep system probe (processes, memory, disk, network)\n");
         sb.append("- websearch: search the web for current information, facts, news\n");
@@ -837,6 +855,7 @@ sb.append("- git-feature-branch: scan the Git repo for TODOs, generate optimisat
         sb.append("Goal: Extract article text from a URL → {\"thought\":\"Webscrape extracts readable text, better than raw HTTP\",\"action\":\"webscrape\",\"reasoning\":\"webscrape extracts readable text from HTML\",\"confidence\":0.90}\n");
         sb.append("Goal: List all files in /etc directory → {\"thought\":\"Directory listing is a filesystem operation\",\"action\":\"filesystem-list\",\"reasoning\":\"directory listing via filesystem action\",\"confidence\":0.95}\n");
         sb.append("Goal: Read the contents of config.json → {\"thought\":\"Reading a specific file by path needs filesystem-read\",\"action\":\"filesystem-read\",\"reasoning\":\"read specific file by path\",\"confidence\":0.95}\n");
+        sb.append("Goal: Extend the Pinyin dictionary with top 3000 entries → {\"thought\":\"The goal asks for a real file artifact; read-only actions cannot deliver it, goal-write generates and writes the content\",\"action\":\"goal-write\",\"reasoning\":\"file-creation goal needs a write action\",\"confidence\":0.9}\n");
         sb.append("Goal: Discover available REST endpoints → {\"thought\":\"API exploration probes endpoints systematically, better than single HTTP call\",\"action\":\"api-explore\",\"reasoning\":\"probe HTTP endpoints systematically\",\"confidence\":0.85}\n");
         sb.append("Goal: Get detailed system resource overview → {\"thought\":\"Deep system probe covers multiple resource dimensions\",\"action\":\"linux-explore-system\",\"reasoning\":\"deep system probe for resources\",\"confidence\":0.85}\n");
         sb.append("Goal: What do I know about network configuration? → {\"thought\":\"Knowledge retrieval is a search task, not a system probe\",\"action\":\"websearch\",\"reasoning\":\"web search for network configuration knowledge\",\"confidence\":0.80}\n");

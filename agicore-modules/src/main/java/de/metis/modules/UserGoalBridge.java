@@ -5,10 +5,13 @@ import de.metis.kernel.goal.GoalManager;
 import de.metis.kernel.memory.Experience;
 import de.metis.kernel.world.Belief;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -83,6 +86,15 @@ public class UserGoalBridge {
     private final ScheduledExecutorService scheduler;
     /** userGoalId → Belief-Stand bei Aufnahme (für Wissen-Aneignen-Test). */
     private final Map<String, Integer> startBeliefs = new HashMap<>();
+
+    /** Fix ② (2026-12-20): Artefakt-Roots — was zählt als "echtes Artefakt". */
+    private static final String[] ARTIFACT_ROOTS = System.getProperty(
+            "metis.artifact.roots", "/home/prometheus").split(",");
+    /** Runtime-State-Pfade, die NICHT als Artefakt zählen (Metis/Ollama/Tooling). */
+    private static final String[] RUNTIME_EXCLUDES = {
+            "/metis/", "/ollama-models/", "/.ollama/", "/.cache/", "/.npm/",
+            "/.m2/", "/.local/", "/.gradle/", "/logs/", "/.git/"
+    };
     /** userGoalId → Zeitpunkt der Aufnahme (Timeout). */
     private final Map<String, Instant> startedAt = new HashMap<>();
 
@@ -203,10 +215,19 @@ public class UserGoalBridge {
             for (Experience e : exps) {
                 if (e.success()) { hatErfolg = true; break; }
             }
-            if (!hatErfolg) {
+            // Stufe 1b — Artefakt-Gate (Fix ②, 2026-12-20): AUFGABE-Goals brauchen
+            // echte Datei-Artefakte. Kein Artefakt → maschinell nicht bestanden,
+            // unabhängig vom Judge (tötet die Falsch-Positiv-Klasse dauerhaft).
+            String artefakt = artifactEvidence(since);
+            if (!hatErfolg || artefakt == null) {
                 bestanden = false;
-                report = "Aufgabe: KEINE erfolgreiche Aktion zu diesem Goal ausgeführt "
-                        + "— Zielaktion/Artefakt fehlt. Nicht bestanden.";
+                report = !hatErfolg
+                        ? "Aufgabe: KEINE erfolgreiche Aktion zu diesem Goal ausgeführt "
+                          + "und kein Datei-Artefakt seit Goal-Start. Nicht bestanden."
+                        : "Aufgabe: Aktionen liefen, aber KEIN Datei-Artefakt seit Goal-Start "
+                          + "unter den Artefakt-Roots (" + String.join(", ", ARTIFACT_ROOTS)
+                          + ") erzeugt/geändert — Falsch-Positiv verhindert (Artefakt-Gate). "
+                          + "Nicht bestanden.";
             } else {
                 // Stufe 2 — LLM-Abnahme: erfüllt das Ergebnis wirklich die Aufgabe?
                 Verdict v = llmAbnahme(ug.description, testProtocol, result);
@@ -214,10 +235,12 @@ public class UserGoalBridge {
                     bestanden = true; // fail-open: Judge nicht erreichbar
                     report = "Aufgabe: Aktionen ok, aber ⚠ LLM-Abnahme nicht möglich "
                             + "(Judge unerreichbar) — nur maschineller Vorabtest, "
-                            + "bitte Ergebnis manuell genau prüfen.";
+                            + "bitte Ergebnis manuell genau prüfen. Artefakt-Check: "
+                            + artefakt + ".";
                 } else if (v.achieved()) {
                     bestanden = true;
-                    report = "Aufgabe: LLM-Abnahme BESTANDEN — " + v.reason();
+                    report = "Aufgabe: LLM-Abnahme BESTANDEN — " + v.reason()
+                            + " Artefakt-Check: " + artefakt + ".";
                 } else {
                     bestanden = false;
                     report = "Aufgabe: LLM-Abnahme ABGELEHNT — " + v.reason();
@@ -240,6 +263,52 @@ public class UserGoalBridge {
             board.setRetryAfter(ug, System.currentTimeMillis() + backoff);
             board.markZurueck(ug, report, System.currentTimeMillis() + backoff);
         }
+    }
+
+    /**
+     * Fix ② (2026-12-20) — Artefakt-Gate (Stufe 1b der AUFGABE-Verifikation):
+     * Prüft, ob seit Goal-Start tatsächlich Dateien unter den Artefakt-Roots
+     * ({@code -Dmetis.artifact.roots}) erzeugt oder geändert wurden — ohne
+     * Runtime-State (Metis/Ollama/Tooling-Verzeichnisse).
+     *
+     * @return null = KEIN Artefakt (AUFGABE kann damit maschinell nicht
+     *         bestehen); sonst Kurzbeschreibung mit Dateianzahl + erstem Beispiel.
+     */
+    private String artifactEvidence(Instant since) {
+        if (since == null) return null;
+        int count = 0;
+        String first = null;
+        for (String rootSpec : ARTIFACT_ROOTS) {
+            String rs = rootSpec.trim();
+            if (rs.isEmpty()) continue;
+            Path root = Path.of(rs);
+            if (!Files.exists(root)) continue;
+            try (var stream = Files.walk(root, 12)) {
+                var it = stream.filter(Files::isRegularFile).iterator();
+                while (it.hasNext()) {
+                    Path p = it.next();
+                    String s = p.toString();
+                    boolean excluded = false;
+                    for (String ex : RUNTIME_EXCLUDES) {
+                        if (s.contains(ex)) { excluded = true; break; }
+                    }
+                    if (excluded) continue;
+                    try {
+                        if (Files.getLastModifiedTime(p).toInstant().isAfter(since)) {
+                            count++;
+                            if (first == null) first = s;
+                        }
+                    } catch (IOException ignore) { }
+                    if (count >= 500) break;
+                }
+            } catch (Exception e) {
+                LOG.warning("Artefakt-Check: Root " + rs + " nicht lesbar: " + e.getMessage());
+            }
+            if (count >= 500) break;
+        }
+        if (count == 0) return null;
+        return count + (count == 1 ? " Datei" : " Dateien")
+                + " erzeugt/geändert seit Goal-Start (z. B. " + first + ")";
     }
 
     // ── LLM-Abnahme (Stufe 2 der AUFGABE-Verifikation) ──────────

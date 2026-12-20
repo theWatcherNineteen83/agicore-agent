@@ -930,6 +930,16 @@ public final class AgentMain {
                         de.metis.kernel.action.FileSystemAction.Mode.READ,
                         Path.of("/tmp")));
 
+        // Fix ③ (2026-12-20): Goal-Write-Action — echte Datei-Artefakte für
+        // AUFGABE-Goals. Roots: -Dmetis.fs.write.roots (default /home/prometheus),
+        // Inhalt-Generierung: -Dmetis.goalwrite.model (default nemotron-3.5-bolt:e4b).
+        agent.core().executor().register(new de.metis.modules.action.GoalWriteAction(
+                System.getProperty("metis.goalwrite.url", "http://127.0.0.1:11434"),
+                System.getProperty("metis.goalwrite.model", "nemotron-3.5-bolt:e4b"),
+                System.getProperty("metis.fs.write.roots", "/home/prometheus")));
+        LOG.info("GoalWriteAction registered — write roots: "
+                + System.getProperty("metis.fs.write.roots", "/home/prometheus"));
+
         // Web-Scraper (native, JDK-only)
         agent.core().executor().register(new NativeWebScraperAction("https://example.com"));
 
@@ -1226,6 +1236,7 @@ public final class AgentMain {
         agent.worldModel().update("http actions work for health checks", 0.9, "bootstrap", true);
         agent.worldModel().update("filesystem-list explores directory contents", 0.8, "bootstrap", true);
         agent.worldModel().update("filesystem-read retrieves file contents", 0.75, "bootstrap", true);
+        agent.worldModel().update("goal-write creates real artifact files for AUFGABE goals (LLM-generated content under allowed write roots) — read-only actions cannot deliver file-creation goals", 0.85, "bootstrap", true);
         agent.worldModel().update("webscrape extracts readable text from web pages", 0.85, "bootstrap", true);
         agent.worldModel().update("javasandbox runs Java code experiments safely", 0.9, "bootstrap", true);
         agent.worldModel().update("linux-explore probes system commands", 0.85, "bootstrap", true);
