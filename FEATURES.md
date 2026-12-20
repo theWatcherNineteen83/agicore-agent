@@ -1,6 +1,6 @@
 # Metis AGI — Feature-Katalog
 
-**Stand: 19.11.2026 (Ollama-only, gfx1201-Doppel-GPU, Eval-Gate PASS · +Tier-0/Tier-0b Goal-Router · Judge-Evidenzfenster 2500 · feature-gen Isolation · Quantum-Bridge-Action · GATE-12b-Seeding-Fix + Chat-Routing-Fix + Vision keep_alive (19.11.) · H2-Recovery abgeschlossen, ~174K Beliefs)**
+**Stand: 20.12.2026 (Ollama-only, gfx1201-Doppel-GPU, Eval-Gate PASS · +Tier-0/Tier-0b Goal-Router · Judge-Evidenzfenster 2500 · feature-gen Isolation · Quantum-Bridge-Action · GATE-12b-Seeding-Fix + Chat-Routing-Fix + Vision keep_alive · H2-Recovery, ~174K Beliefs · Phase 10.3 SurpriseToHypothesis · Phase 12e Epistemische Provenienz)**
 
 ---
 
@@ -73,7 +73,9 @@
 | **CausalDreamer** | `modules/self/CausalDreamer.java` | Idle-Guard (WIP<2): 2-Min-Takt, generiert Hypothesen aus zufälligen Experiences |
 | **Hot-Path** | `modules/planner/OllamaPlanner.java` | Top-3 offene Hypothesen im Planning-Prompt (ACTIVE CAUSAL HYPOTHESES) |
 
-**Status:** Foundation ✅ · CausalDreamer ✅ · **Hot-Path ✅**
+**Status:** Foundation ✅ · CausalDreamer ✅ · **Hot-Path ✅** · **SurpriseToHypothesis ✅ (20.12.2026)**
+
+| **SurpriseToHypothesis** | `kernel/world/SurpriseToHypothesis.java` | Phase 10.3 — Auto-Hypothesis bei predictionError > 0.7 im Hot-Path (deterministisch, kein LLM) |
 
 ### Wirkung
 - Planner sieht kausale Zusammenhänge im Prompt: `IF "<cause>" -> "<effect>" (pred: UP, rationale: ...)`
@@ -132,6 +134,18 @@ STRANGER(0) → AUTO      (strenger Allow-List-Modus)
 | **Goal-Persistenz** | `GoalHierarchy.setH2Datastore()` | Goals via H2-MERGE (UPSERT) statt JSONL-append — 226 Goals überleben Restarts |
 | **SQL-API** | `POST /api/sql` | REST-Endpoint für SQLite-Abfragen (SELECT/EXPLAIN/PRAGMA) |
 | **H2-API** | `POST /api/h2` | REST-Endpoint für H2-Datenbank-Abfragen |
+
+## 🧠 Epistemische Provenienz (Phase 12e, 20.12.2026)
+
+| Komponente | Pfad | Funktion |
+|---|---|---|
+| **Provenance** (enum) | `kernel/world/Provenance.java` | OBSERVED / INFERRED / QUOTED / USER / UNKNOWN — Quellen-Taxonomie für Behauptungen |
+| **CorrectionExperienceBridge** | `kernel/epistemic/CorrectionExperienceBridge.java` | Bridge: ClaimVerifier-Korrekturen → STM (Salience 0.95) → DataFlywheel → CausalDreamer |
+| **DataFlywheelService** | `modules/evolution/DataFlywheelService.java` | recordCorrection(): Korrektur-Events persistieren + Aggregation |
+
+**Status:** ✅ COMPLETE (20.12.2026) — ClaimVerifier → STM → CausalDreamer Pipeline aktiv
+
+**Wirkung:** Metis lernt aus Korrekturen statt nur auf den fest verdrahteten ClaimVerifier angewiesen zu sein.
 
 ## 🔧 Selbst-Refactoring (Phase 12d, v0.12.0, 09.08.2026)
 

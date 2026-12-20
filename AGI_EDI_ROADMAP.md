@@ -49,6 +49,11 @@ Realistisches EDI-Niveau: ~65-75%
 
 ## 🔬 Phase 10: Aktive kausale Hypothesen ✅ 100%
 
+### Phase 10.3: SurpriseToHypothesis ✅ 100% (20.12.2026)
+- [x] **SurpriseToHypothesis** — Auto-Hypothesis bei predictionError > 0.7 im Hot-Path (deterministisch, kein LLM)
+- [x] **AgentCoreLoop-Hook** — OBSERVE-Block: surpriseToHypothesis.onSurprise() bei hoher predictionError
+- [x] **Wiring** — Phase 10.3 wired — SurpriseToHypothesis (threshold=0.7)
+
 **Ziel:** Metis baut aktiv kausale Hypothesen über sich selbst und die Welt, prüft sie, revidiert.
 
 ### Deployed (v0.8.2)
