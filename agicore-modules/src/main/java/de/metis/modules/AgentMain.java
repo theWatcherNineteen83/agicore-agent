@@ -65,6 +65,7 @@ import de.metis.kernel.goal.GoalHorizon;
 import de.metis.kernel.goal.HorizonKanbanBridge;
 import de.metis.kernel.world.HypothesisStore;
 import de.metis.kernel.world.HypothesisGenerator;
+import de.metis.kernel.world.SurpriseToHypothesis;
 import de.metis.kernel.world.InterventionRunner;
 import de.metis.kernel.world.Counterfactual;
 import de.metis.kernel.world.CausalModel;
@@ -1805,6 +1806,11 @@ public final class AgentMain {
         LOG.info("Phase 10 wired — hypotheses=" + hypothesisStore.size()
                 + ", confirmed=" + hypothesisStore.confirmedCount()
                 + ", refuted=" + hypothesisStore.refutedCount());
+
+        // Phase 10.3: Auto-Hypothesis aus Surprise im Hot-Path
+        var surpriseToHypothesis = new SurpriseToHypothesis(hypothesisGenerator, 0.7);
+        agent.core().setSurpriseToHypothesis(surpriseToHypothesis);
+        LOG.info("Phase 10.3 wired — SurpriseToHypothesis (threshold=0.7)");
 
         // Phase 10 Hot-Path: inject HypothesisStore into planner for causal awareness
         if (agent.planner() instanceof de.metis.modules.planner.OllamaPlanner op) {

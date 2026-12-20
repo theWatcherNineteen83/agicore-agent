@@ -28,6 +28,7 @@ import de.metis.kernel.workspace.ContentItem;
 import de.metis.kernel.workspace.GlobalWorkspace;
 import de.metis.kernel.world.WorldModel;
 import de.metis.kernel.world.CausalModel;
+import de.metis.kernel.world.SurpriseToHypothesis;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,7 @@ public class AgentCoreLoop {
     
     private final Supplier<de.metis.kernel.goal.Goal> idleGoalSupplier;
     private final CausalModel causalModel = new CausalModel();
+    private SurpriseToHypothesis surpriseToHypothesis;  // Phase 10.3
 
     private static final Logger LOG = Logger.getLogger(AgentCoreLoop.class.getName());
 
@@ -403,6 +405,15 @@ public class AgentCoreLoop {
         metrics.recordTick(goal, result, meta);
         causalModel.observe("action:" + result.name(), "goal:" + currentGoal.description().substring(0, Math.min(currentGoal.description().length(), 50)), result.success() ? "success" : "failure", result.success());
 
+        // Phase 10.3: Auto-Hypothesis bei hoher Surprise
+        if (surpriseToHypothesis != null && predictionError > 0.7) {
+            surpriseToHypothesis.onSurprise(
+                    "action:" + result.name(),
+                    "goal:" + currentGoal.description().substring(0, Math.min(currentGoal.description().length(), 50)),
+                    result.success() ? "success" : "failure",
+                    predictionError);
+        }
+
         // Phase 3: update world model from observation
         worldModel.observe(
                 "action:" + actionName + " for goal:" + currentGoal.description() + " → "
@@ -627,6 +638,9 @@ public class AgentCoreLoop {
     public Action.ApprovalLevel getMaxAutoApprovalLevel() { return maxAutoApprovalLevel; }
     public MetaCognition meta() { return meta; }
     public CausalModel causalModel() { return causalModel; }
+
+    /** Phase 10.3: Hook für automatische Hypothesen-Generierung aus Surprise. */
+    public void setSurpriseToHypothesis(SurpriseToHypothesis sth) { this.surpriseToHypothesis = sth; }
     public ShortTermMemory stm() { return stm; }
     public MemoryConsolidator consolidator() { return consolidator; }
     public PerformanceMetrics metrics() { return metrics; }
