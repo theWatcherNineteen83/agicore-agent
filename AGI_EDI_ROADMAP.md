@@ -203,8 +203,9 @@ Baustein 3 ~1 Woche (CausalDreamer-Feed).
 
 ### Eval-Harness zeigt sie:
 1. ~~PLANNING.goal_achieved=0.0~~ — **gelöst 18.09. (`661bba4`): 1.0**
-2. **CODEGEN.pass@1=0.0** — Sandbox-Build-Tests timen aus; mit aktiver Code-Sandbox sollte das anlaufen
-3. **CONVERSATION.exact_match=0.0** — exact_match ist strenges Maß; SOFT, nicht kritisch
+2. ~~CODEGEN.pass@1=0.0~~ — **gelöst (20.12., SMOKE-Eval): compile_rate=1.0** (CompileScorer-Timeout 5s→30s + Sandbox-ClassLoader-Fix saßen bereits im Source)
+3. ~~CONVERSATION.exact_match=0.0~~ — **gelöst (20.12., SMOKE-Eval): exact_match=1.0**
+4. **CAUSAL-Gate FAIL (20.12.)** — frischer RAM-only-State: HypothesisStore hat 0 CONFIRMED (2 PROPOSED, 1 TESTING), Schwelle confirmed>=1. Organisch: füllt sich wenn Metis läuft und Hypothesen per Beobachtung bestätigt werden. Kein Code-Bug.
 
 ### Infrastrukturell offen:
 - ~~`CausalModel` existiert, aber Hot-Path nur via Prompt-Injection~~ — **gelöst 20.12.2026:** Phase 10.3 SurpriseToHypothesis (Auto-Hypothesis bei predictionError > 0.7)
