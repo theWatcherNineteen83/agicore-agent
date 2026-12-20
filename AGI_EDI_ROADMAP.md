@@ -115,7 +115,7 @@ STRANGER(0) → AUTO      (strenger Allow-List-Modus)
 - Ohne Kausale Hypothesen (10): blindes Trial-Error
 - Ohne Beziehungs-Modell (11): Intention nicht verstanden
 
-### Phase 12e: Epistemische Provenienz 🟢 66% (Bausteine 1+2 implementiert, 20.12.2026)
+### Phase 12e: Epistemische Provenienz 🟢 100% (alle 3 Bausteine implementiert, 20.12.2026)
 
 **Ziel:** Metis unterscheidet selbst, ob eine Aussage **belegt** ist oder „aus der
 Luft gegriffen" — und lernt aus Korrekturen, statt nur auf den fest verdrahteten

@@ -6,16 +6,20 @@ Es führt kognitive Zyklen aus (Perceive → Plan → Execute → Observe → Le
 
 ## Status
 
-**Stand: 19.11.2026 · Jar 113.860.729 B · Eval SMOKE Gate PASS (10.11.)**
+**Stand: 20.12.2026 · Jar 113.860.729 B · Eval SMOKE Gate PASS (10.11.)**
 **Modell-Topologie (10.11.2026):** Eine Ollama-Instanz `:11434` auf beiden GPUs (`HIP_VISIBLE_DEVICES=0,1`, `OLLAMA_SCHED_SPREAD=1`) — Planung/Judge `qwen3.8:27b` · Mutation `nemotron-3.5-bolt:e4b` · Embedding `nomic-embed-text` (768d) · Vision `gemma4:26b` · Fallback `bolt -> gemma4:26b -> granite4.1:30b` · Quantum: Qiskit-REST-Bridge `:11740`. llama.cpp, `llama-embed` und der Shim (`:8086`, `:8087`, `:11445`) wurden am 10.11.2026 entfernt.
 **Phase 10:** CausalDreamer **VERIFIED** — kausale Hypothesen im Hot-Path
 **Phase 11:** PersonModel **VERIFIED** — Beziehungs-Modell mit Trust-Automation
 **Phase 12d:** Self-Refactoring Foundation deployed (TestGapAnalyzer, RefactorProposal, CoverageCheck)
+**Phase 12e:** Epistemische Provenienz **COMPLETE** — CorrectionExperienceBridge (Korrekturen → STM → CausalDreamer, 20.12.2026)
 **Phase 13a:** VoiceFeatureExtractor deployed (Lusseyran-Profil, 25+ Features)
 **Phase 14:** H2-Database deployed (Goal-Persistenz via H2-UPSERT, SQL-API)
 **Security:** Shell-Allowlist + Sandwich-SystemPrompt + Input-Blocklist
 **Safety:** LLM-Judge (qwen3.8:27b via Ollama `:11434`) · EthicsCore + Sutta-grounded Reasoning
 **Watchdog:** `metis.service` `Restart=always` · ~174K Beliefs (H2-Recovery 19.11.)
+
+### Änderungen 20.12.2026
+- **20.12. (`be3abc4`):** Phase 12e Baustein 3 — CorrectionExperienceBridge: ClaimVerifier-Korrekturen → STM (Salience 0.95) → DataFlywheel → CausalDreamer (75% Vorrang). MetisHttpServer-Gate gepatcht, AgentMain verdrahtet. Maven auf USB-Stick installiert (3.8.7), DFKI-Dependencies von miniedi kopiert, BUILD SUCCESS.
 
 ### Änderungen 16.–19.11.2026
 - **16.11. (`f52e95a`):** Judge auf Ollama `:11434`/`qwen3.8:27b` (Shim-Restreferenz entfernt), FeatureGen-Compile mit Classpath, Watchdog-Heartbeat 90 s (Fehlalarm-Fix), verifizierte Webcam-URLs
