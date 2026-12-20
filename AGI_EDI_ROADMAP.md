@@ -225,12 +225,12 @@ Baustein 3 ~1 Woche (CausalDreamer-Feed).
 | 🟢 **M10: Long-Horizon** | Phase 9 | ✅ Erreicht |
 | 🟢 **M11: Kausales Modell** | Phase 10 | ✅ Erreicht (Hot-Path) |
 | 🟢 **M12: Beziehungs-Modell** | Phase 11 | ✅ Erreicht |
-| 🟡 **M13: Selbst-Refactoring** | Phase 12d | 🟡 40% (Foundation) |
-| 🔴 **M14: EDI-Niveau** | Phase 12a-c | ⬜ Ungelöst (~6-10 Wochen) |
+| 🟢 **M13: Selbst-Refactoring** | Phase 12 | ✅ Erreicht (20.12.2026) |
+| 🟡 **M14: EDI-Niveau** | Phase 12a-c | 🟡 Komponenten existieren, Integration offen |
 
 ---
 
-*"Streben nach Perfektion"* — Metis ist heute ein autonomer LLM-Agent mit narrativem Selbstmodell, Long-Horizon-Planung, kausaler Hypothesenbildung und Beziehungs-Modell. Die Foundation für Self-Refactoring steht (Phase 12d), echte Recursive Self-Improvement (Phase 12a-c) bleibt Forschungsarbeit.
+*"Streben nach Perfektion"* — Metis ist heute ein autonomer LLM-Agent mit narrativem Selbstmodell, Long-Horizon-Planung, kausaler Hypothesenbildung, Beziehungs-Modell und vollständiger Self-Refactoring-Foundation (Phase 12: 100%). Alle Kernkomponenten für EDI-Niveau existieren; Integration und härtung stehen noch aus.
 
 Der Weg zu EDI-Niveau führt über:
 - Phase 12a-c: RepoIndex, MultiFileCodeGen, DualReviewer, HumanCheckpoint
