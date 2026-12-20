@@ -61,7 +61,7 @@ public record WatchdogConfig(
     /** Default config for the miniedi deployment. */
     public static WatchdogConfig defaultConfig() {
         return new WatchdogConfig(
-                "http://192.168.22.204:11735/api/status",
+                System.getProperty("metis.health.url", "http://192.168.22.204:11735/api/status"),
                 5,      // heartbeat every 5s
                 18,     // halt after 90s no heartbeat (Fehlalarm-Fix 16.11.)
                 20,     // rollback after 20 consecutive failures
